@@ -19,7 +19,22 @@ export function createApp(container: ServiceContainer): Express {
   app.use(createExpressHttpLogger(authLogger, 'vibegrid-auth'));
   app.use(express.json());
   app.use(cookieParser());
-  app.use(cors({ origin: true, credentials: true }));
+
+  const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://localhost:8000,http://localhost:8001,https://vibegrid.manakhly.tech,https://www.vibegrid.manakhly.tech')
+    .split(',')
+    .map(o => o.trim());
+
+  app.use(cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl, server-to-server)
+      if (!origin || allowedOrigins.includes(origin) || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS blocked for origin: ${origin}`));
+      }
+    },
+    credentials: true,
+  }));
 
   // Liveness Check Endpoint
   app.get(['/health', '/healthz'], (req, res) => {

@@ -135,7 +135,10 @@ export class RealtimeSocketHandler implements IRealtimeGateway {
 
       // Handle chat:typing event relay (and ModelLink 'typing' / 'stopTyping')
       socket.on('chat:typing', (payload: { conversationId: string; recipientUserId: string; isTyping: boolean }) => {
-        if (!payload || !payload.recipientUserId) return;
+        if (!payload || !payload.recipientUserId || !payload.conversationId) return;
+        // Basic sender isolation guard: prevent users from echoing typing to themselves
+        if (payload.recipientUserId === userId) return;
+
         const targetRoom = `user:${payload.recipientUserId}`;
         const targetModelLinkRoom = `${payload.recipientUserId}__room`;
         socket.to(targetRoom).to(targetModelLinkRoom).emit('chat:typing', {
@@ -146,7 +149,7 @@ export class RealtimeSocketHandler implements IRealtimeGateway {
       });
 
       socket.on('typing', (data: { conversationId: string; forId: string }) => {
-        if (!data?.forId || !data?.conversationId) return;
+        if (!data?.forId || !data?.conversationId || data.forId === userId) return;
         this.io.to(`${data.forId}__room`).to(`user:${data.forId}`).emit('typing', {
           conversationId: data.conversationId,
           fromUserId: userId,
@@ -159,7 +162,7 @@ export class RealtimeSocketHandler implements IRealtimeGateway {
       });
 
       socket.on('stopTyping', (data: { conversationId: string; forId: string }) => {
-        if (!data?.forId || !data?.conversationId) return;
+        if (!data?.forId || !data?.conversationId || data.forId === userId) return;
         this.io.to(`${data.forId}__room`).to(`user:${data.forId}`).emit('stopTyping', {
           conversationId: data.conversationId,
           fromUserId: userId,

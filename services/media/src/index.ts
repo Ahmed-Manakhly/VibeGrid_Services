@@ -21,7 +21,22 @@ const app = express();
 const logger = createLogger('vibegrid-media');
 
 app.use(createExpressHttpLogger(logger, 'vibegrid-media'));
-app.use(cors({ origin: true, credentials: true }));
+
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://localhost:8000,http://localhost:8002,https://vibegrid.manakhly.tech,https://www.vibegrid.manakhly.tech')
+  .split(',')
+  .map(o => o.trim());
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin) || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+      callback(null, true);
+    } else {
+      callback(new Error(`CORS blocked for origin: ${origin}`));
+    }
+  },
+  credentials: true,
+}));
+
 app.use(express.json());
 app.use(cookieParser());
 
