@@ -26,8 +26,6 @@ export class MediaFileConfig {
     'text/plain',
     'text/markdown',
     'text/csv',
-    'text/javascript',
-    'application/typescript',
     'application/octet-stream'
   ];
   private static readonly POST_ATTACHMENT_MAX_SIZE_BYTES = 100 * 1024 * 1024; // 100MB

@@ -69,10 +69,6 @@ export class RefreshTokenUseCase {
       throw new UnauthorizedError('User role has changed. Please login again.');
     }
 
-    // Revoke old token
-    existingToken.revoke();
-    await this.refreshTokenRepo.save(existingToken);
-
     // Issue new access token
     const newAccessToken = this.tokenSigner.signAccessToken({
       sub: user.id!,
