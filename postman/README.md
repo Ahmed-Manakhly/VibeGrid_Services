@@ -20,7 +20,11 @@ This directory contains the official **Postman Collection (v2.1.0)** and **Envir
 
 2. **`VibeGrid.postman_environment.json`**: Pre-configured environment presets for **Local Dev** (`http://localhost:3000/api`) and **Production VPS** (`https://www.vibegrid.manakhly.tech/api`).
 
-3. **`../scripts/generate-postman-collection.js`**: Canonical generator script allowing one-click re-generation of the collection whenever route contracts evolve.
+3. **`VibeGrid/scripts/generate-postman-collection.js`**: Canonical generator script in the primary `VibeGrid` repository allowing one-click re-generation of the collection whenever route contracts evolve. To regenerate:
+   ```bash
+   cd ../VibeGrid && node scripts/generate-postman-collection.js
+   cp postman/* ../VibeGrid_Services/postman/
+   ```
 
 ---
 
