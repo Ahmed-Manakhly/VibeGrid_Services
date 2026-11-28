@@ -43,7 +43,9 @@ export function loadAndValidateOnboardingConfig(): OnboardingAppConfig {
     // Fallback to original if parsing fails
   }
 
-  const prismaDbPush = process.env.PRISMA_DB_PUSH === 'true' || nodeEnv === 'development';
+  // Microservices must NEVER push partial schema automatically to the shared database.
+  // The BFF is the Single Source of Truth for database migrations and schema pushes.
+  const prismaDbPush = process.env.PRISMA_DB_PUSH === 'true';
 
   return {
     port,
