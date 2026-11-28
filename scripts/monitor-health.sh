@@ -31,7 +31,7 @@ TELEGRAM_CHAT_ID="${TELEGRAM_CHAT_ID:-}"
 BFF_URL="${BFF_URL:-http://localhost:3000/api/health}"
 GATEWAY_URL="${GATEWAY_URL:-http://localhost:8000/health}"
 AUTH_URL="${AUTH_URL:-http://localhost:8001/health}"
-MEDIA_URL="${MEDIA_URL:-http://localhost:3002/health}"
+MEDIA_URL="${MEDIA_URL:-http://localhost:8002/health}"
 EMAIL_URL="${EMAIL_URL:-http://localhost:8003/health}"
 ONBOARDING_URL="${ONBOARDING_URL:-http://localhost:8004/health}"
 REALTIME_URL="${REALTIME_URL:-http://localhost:8005/health}"
@@ -137,17 +137,18 @@ check_http_endpoint() {
 check_http_endpoint "Auth Service" "$AUTH_URL"
 check_http_endpoint "Media Service" "$MEDIA_URL"
 check_http_endpoint "Realtime Gateway" "$REALTIME_URL"
+check_http_endpoint "API Gateway" "$GATEWAY_URL"
 check_http_endpoint "BFF" "$BFF_URL"
 
-# Check Docker Container statuses if Docker is available
+# Check Docker Container statuses (Supports both underscore and hyphenated names)
 CONTAINER_FAILED=()
 if command -v docker >/dev/null 2>&1; then
-    REQUIRED_CONTAINERS=("vibegrid-postgres" "vibegrid-mongodb" "vibegrid-redis" "vibegrid-rabbitmq" "vibegrid-minio")
-    for container in "${REQUIRED_CONTAINERS[@]}"; do
-        if docker ps --format '{{.Names}}' | grep -q "^${container}$"; then
+    REQUIRED_CONTAINERS=("postgres" "mongo" "redis" "rabbitmq" "minio")
+    for base in "${REQUIRED_CONTAINERS[@]}"; do
+        if docker ps --format '{{.Names}}' | grep -q -E "^(vibegrid[-_]${base}|${base})"; then
             :
         else
-            CONTAINER_FAILED+=("$container")
+            CONTAINER_FAILED+=("vibegrid_${base}")
         fi
     done
 fi
