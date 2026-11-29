@@ -60,19 +60,21 @@ export class PinoServiceLogger implements ILogger {
     };
 
     if (isProduction) {
-      const logDir = process.env.LOG_DIR || path.join(process.cwd(), "logs");
-      if (!fs.existsSync(logDir)) {
-        fs.mkdirSync(logDir, { recursive: true });
-      }
+      const targets: any[] = [
+        {
+          target: "pino/file",
+          options: { destination: 1 },
+          level: logLevel,
+        },
+      ];
 
-      const transport = pino.transport({
-        targets: [
-          {
-            target: "pino/file",
-            options: { destination: 1 },
-            level: logLevel,
-          },
-          {
+      if (process.env.ENABLE_FILE_LOGGING !== "false") {
+        const logDir = process.env.LOG_DIR || path.join(process.cwd(), "logs");
+        try {
+          if (!fs.existsSync(logDir)) {
+            fs.mkdirSync(logDir, { recursive: true });
+          }
+          targets.push({
             target: "pino-roll",
             options: {
               file: path.join(logDir, `${this.serviceName}`),
@@ -81,10 +83,13 @@ export class PinoServiceLogger implements ILogger {
               size: "20m",
             },
             level: logLevel,
-          },
-        ],
-      });
+          });
+        } catch (err) {
+          // Gracefully ignore directory creation errors in restricted environments
+        }
+      }
 
+      const transport = pino.transport({ targets });
       this.logger = pino(pinoOptions, transport);
     } else {
       this.logger = pino(pinoOptions);
