@@ -81,10 +81,6 @@ export class PinoServiceLogger implements ILogger {
     // If LOG_DIR already targets a service subfolder (e.g., /app/logs), use it directly
     const serviceLogDir = baseLogDir.endsWith(serviceFolder) ? baseLogDir : path.join(baseLogDir, serviceFolder);
 
-    if (!fs.existsSync(serviceLogDir)) {
-      fs.mkdirSync(serviceLogDir, { recursive: true });
-    }
-
     const targets: any[] = [
       {
         target: "pino/file",
@@ -95,6 +91,14 @@ export class PinoServiceLogger implements ILogger {
 
     // Enable file rolling transport in dev / staging or when explicitly configured
     if (process.env.ENABLE_FILE_LOGGING !== "false") {
+      try {
+        if (!fs.existsSync(serviceLogDir)) {
+          fs.mkdirSync(serviceLogDir, { recursive: true });
+        }
+      } catch (err) {
+        // Gracefully ignore directory creation errors in restricted environments
+      }
+
       targets.push(
         {
           target: "pino-roll",
