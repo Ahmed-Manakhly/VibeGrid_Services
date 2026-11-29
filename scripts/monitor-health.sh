@@ -69,7 +69,7 @@ send_notification() {
         emoji="✅"
     fi
 
-    local text_message="$emoji VIBEGRID HEALTH & MONITORING ALERT
+    local text_message="$emoji VIBEGRID HEALTH ALERT
 
 Host: $HOSTNAME
 Timestamp: $timestamp
@@ -82,11 +82,11 @@ Suggested Action: $action"
     # Log locally
     echo "[$timestamp] [$level] Metric: $metric | Value: $current_val | Threshold: $threshold" | tee -a "$LOG_FILE"
 
-    # 1. Telegram Bot API
+    # 1. Telegram Bot API (use --data-urlencode so '&' and newlines never truncate the alert)
     if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
         curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \
-            -d "text=${text_message}" >/dev/null 2>&1 || true
+            --data-urlencode "text=${text_message}" >/dev/null 2>&1 || true
     fi
 
     # 2. Generic Webhook (Slack / Discord)
