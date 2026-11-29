@@ -179,7 +179,7 @@ services:
       MINIO_BUCKET: vibegrid-media
       JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/app/secrets/jwt.public.key}
     volumes:
-      - ../services/auth/secrets:/app/secrets:ro
+      - ../services/auth/secrets/jwt.public.key:/app/secrets/jwt.public.key:ro
       - ../logs/media:/app/logs
     ports:
       - "8002:8002"
@@ -285,7 +285,7 @@ services:
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secret}@vibegrid_redis:6379
       JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/app/secrets/jwt.public.key}
     volumes:
-      - ../services/auth/secrets:/app/secrets:ro
+      - ../services/auth/secrets/jwt.public.key:/app/secrets/jwt.public.key:ro
       - ../logs/realtime:/app/logs
     ports:
       - "8005:8005"
