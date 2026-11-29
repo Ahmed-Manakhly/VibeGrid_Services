@@ -26,7 +26,31 @@
 
 ---
 
-## 🏛️ Microservices Cluster Architecture
+## 🏛️ Microservices Cluster Architecture & Clean Architecture Matrix
+
+```text
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                       CLEAN ARCHITECTURE & DDD AUDIT                        │
+├──────────────────────────────────────┬──────────────────────────────────────┤
+│ 1. VibeGrid (Next.js 14 BFF Monolith)│ 2. VibeGrid_Services (Microservices) │
+├──────────────────────────────────────┼──────────────────────────────────────┤
+│ • 12 Tactical DDD Domains:           │ • 5 Microservices:                   │
+│   - vibe, social, community, qa,     │   - auth, media, onboarding, email,  │
+│     engagement, notification, auth,  │     realtime                         │
+│     messaging, safety, taxonomy,     │ • Strict 4-Layer Onion in each:      │
+│     outbox, github                   │   - Domain (Entities, Value Objects, │
+│ • Hexagonal Onion Structure:         │     Ports, Domain Events)            │
+│   - Domain (Entities, Value Objects, │   - Application (Use Cases, DTOs)    │
+│     Ports, Result<T>)                │   - Infrastructure (Prisma, RabbitMQ,│
+│   - Application (Use Cases)          │     MinIO, Redis, Nodemailer)        │
+│   - Infrastructure (Prisma Repos,    │   - Interface (Express HTTP, WS,     │
+│     Pino Loggers, Redis Caches)      │     RabbitMQ Consumers)              │
+│   - Presentation (Server Actions,    │ • Status: **100% Clean Arch**        │
+│     API routes, Atomic UI)           │   (Zero DB leaks across layers)      │
+│ • Status: **Backend 100% Clean**     │                                      │
+│   (Zero direct prisma in actions)    │                                      │
+└──────────────────────────────────────┴──────────────────────────────────────┘
+```
 
 ```mermaid
 flowchart LR
