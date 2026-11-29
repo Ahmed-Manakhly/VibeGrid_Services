@@ -16,19 +16,27 @@ profile vibegrid-restrict-mongo flags=(attach_disconnected, mediate_deleted) {
     /usr/local/lib/** rm,
     /lib64/** rm,
 
-    # Filesystem read/write for database data
-    /** rwmkl,
-    / rw,
-    / m,
+    # Filesystem read/write scoped strictly to MongoDB data, logs, and temp runtime
+    /data/db/** rwmkl,
+    /data/configdb/** rwmkl,
+    /tmp/** rwmkl,
+    /var/log/mongodb/** rwmkl,
+    /etc/mongod.conf* r,
 
     # Shell interpreters
     /bin/sh ix,
     /bin/bash ix,
     /bin/dash ix,
 
-    # Capabilities (except sys_admin)
-    capability,
+    # Capabilities (least privilege: deny sys_admin, raw mounts)
+    capability chown,
+    capability dac_override,
+    capability setuid,
+    capability setgid,
+    capability net_bind_service,
     deny capability sys_admin,
+    deny capability sys_ptrace,
+    deny capability sys_rawio,
 
     # Networking
     network inet stream,
@@ -38,19 +46,17 @@ profile vibegrid-restrict-mongo flags=(attach_disconnected, mediate_deleted) {
     network unix stream,
     network unix dgram,
 
-    # Proc access
-    @{PROC}/** rw,
+    # Proc access (restricted)
+    @{PROC}/** r,
+    @{PROC}/sys/vm/overcommit_memory r,
     /sys/** r,
 
     # Signals
-    signal,
-    ptrace,
-
-    # Mount
-    mount,
-    umount,
+    signal (receive, send),
 
     # Deny dangerous operations
+    deny mount,
+    deny umount,
     deny @{PROC}/docker*/cmdline w,
     deny @{PROC}/docker*/fd/** w,
 }
