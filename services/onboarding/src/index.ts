@@ -2,6 +2,7 @@ import express from 'express';
 import Redis from 'ioredis';
 import { execSync } from 'child_process';
 import { PrismaClient } from '@prisma/client';
+import { createLogger } from '@vibegrid/logger';
 import { loadAndValidateOnboardingConfig } from './config/env.config';
 import { PrismaProfileRepository } from './infrastructure/persistence/PrismaProfileRepository';
 import { RedisIdempotencyRepository } from './infrastructure/persistence/RedisIdempotencyRepository';
@@ -9,30 +10,32 @@ import { ProcessOnboardingEventUseCase } from './application/use-cases/ProcessOn
 import { RabbitMQConsumer } from './infrastructure/messaging/RabbitMQConsumer';
 import { HealthController } from './interface/controllers/HealthController';
 
+const logger = createLogger('vibegrid-onboarding');
+
 async function bootstrap() {
   const config = loadAndValidateOnboardingConfig();
 
-  console.log('🚀 Starting VibeGrid Onboarding Worker...');
+  logger.info('🚀 Starting VibeGrid Onboarding Worker...');
 
   // 0. Auto Push Prisma Schema (for Dev / Bootstrap)
   if (config.prismaDbPush) {
     try {
-      console.log('🔄 Syncing PostgreSQL schema with Prisma...');
+      logger.info('🔄 Syncing PostgreSQL schema with Prisma...');
       execSync('npx prisma db push --accept-data-loss', {
         stdio: 'inherit',
         cwd: process.cwd(),
         env: { ...process.env, DATABASE_URL: config.databaseUrl },
       });
-      console.log('✅ PostgreSQL schema updated successfully!');
+      logger.info('✅ PostgreSQL schema updated successfully!');
     } catch (pushErr: any) {
-      console.warn('⚠️ Prisma db push warning:', pushErr?.message || pushErr);
+      logger.warn('⚠️ Prisma db push warning', { error: pushErr?.message || pushErr });
     }
   }
 
   // 1. Redis & Prisma Connections
   const redisClient = new Redis(config.redisUrl);
-  redisClient.on('connect', () => console.log('✅ Connected to Redis for Onboarding Idempotency'));
-  redisClient.on('error', (err) => console.error('❌ Redis Connection Error:', err));
+  redisClient.on('connect', () => logger.info('✅ Connected to Redis for Onboarding Idempotency'));
+  redisClient.on('error', (err) => logger.error('❌ Redis Connection Error', { error: err }));
 
   const prisma = new PrismaClient({
     datasources: {
@@ -61,7 +64,7 @@ async function bootstrap() {
   );
 
   await rabbitConsumer.start().catch((err) => {
-    console.error('❌ Failed to start RabbitMQ Onboarding Consumer:', err);
+    logger.error('❌ Failed to start RabbitMQ Onboarding Consumer', { error: err });
   });
 
   // 4. Express HTTP Server for Health Checks
@@ -71,12 +74,12 @@ async function bootstrap() {
   app.get('/health', HealthController.getHealth);
 
   const server = app.listen(config.port, () => {
-    console.log(`✅ Onboarding Worker health server running on port ${config.port}`);
+    logger.info(`✅ Onboarding Worker health server running on port ${config.port}`);
   });
 
   // Graceful Shutdown
   const shutdown = async () => {
-    console.log('\n🛑 Shutting down Onboarding Worker...');
+    logger.info('🛑 Shutting down Onboarding Worker...');
     server.close();
     await rabbitConsumer.stop();
     await prisma.$disconnect();
@@ -89,6 +92,6 @@ async function bootstrap() {
 }
 
 bootstrap().catch((err) => {
-  console.error('💥 Fatal Onboarding Worker Bootstrap Error:', err);
+  logger.error('💥 Fatal Onboarding Worker Bootstrap Error', { error: err });
   process.exit(1);
 });
