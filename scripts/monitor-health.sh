@@ -27,14 +27,31 @@ ALERT_WEBHOOK_URL="${ALERT_WEBHOOK_URL:-}"
 TELEGRAM_BOT_TOKEN="${TELEGRAM_BOT_TOKEN:-}"
 TELEGRAM_CHAT_ID="${TELEGRAM_CHAT_ID:-}"
 
-# Service Endpoints
-BFF_URL="${BFF_URL:-http://localhost:3000/api/health}"
-GATEWAY_URL="${GATEWAY_URL:-http://localhost:8000/health}"
-AUTH_URL="${AUTH_URL:-http://localhost:8001/health}"
-MEDIA_URL="${MEDIA_URL:-http://localhost:8002/health}"
-EMAIL_URL="${EMAIL_URL:-http://localhost:8003/health}"
-ONBOARDING_URL="${ONBOARDING_URL:-http://localhost:8004/health}"
-REALTIME_URL="${REALTIME_URL:-http://localhost:8005/health}"
+# Dynamic Docker Container IP Resolution (prevents stale 172.20.0.x IPs after rebuilds)
+resolve_service_url() {
+    local container="$1"
+    local port="$2"
+    local path="$3"
+    local fallback="$4"
+    if command -v docker >/dev/null 2>&1; then
+        local ip
+        ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' "$container" 2>/dev/null | awk '{print $1}')
+        if [ -n "$ip" ]; then
+            echo "http://${ip}:${port}${path}"
+            return
+        fi
+    fi
+    echo "$fallback"
+}
+
+# Service Endpoints (prefer live container IP over static env/localhost)
+BFF_URL=$(resolve_service_url "vibegrid_bff" "3000" "/api/health" "${BFF_URL:-http://localhost:3000/api/health}")
+GATEWAY_URL=$(resolve_service_url "vibegrid_api_gateway" "8000" "/health" "${GATEWAY_URL:-http://localhost:8000/health}")
+AUTH_URL=$(resolve_service_url "vibegrid_auth" "8001" "/health" "${AUTH_URL:-http://localhost:8001/health}")
+MEDIA_URL=$(resolve_service_url "vibegrid_media" "8002" "/health" "${MEDIA_URL:-http://localhost:8002/health}")
+EMAIL_URL=$(resolve_service_url "vibegrid_email" "8003" "/health" "${EMAIL_URL:-http://localhost:8003/health}")
+ONBOARDING_URL=$(resolve_service_url "vibegrid_onboarding" "8004" "/health" "${ONBOARDING_URL:-http://localhost:8004/health}")
+REALTIME_URL=$(resolve_service_url "vibegrid_realtime" "8005" "/health" "${REALTIME_URL:-http://localhost:8005/health}")
 
 # Resource Thresholds
 PID_WARN=${PID_WARN:-40}
