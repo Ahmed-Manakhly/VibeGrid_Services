@@ -19,7 +19,9 @@ FROM node:20-slim AS runner
 
 WORKDIR /app
 
-COPY --from=builder /app/deploy ./
+COPY --from=builder --chown=node:node /app/deploy ./
+
+USER node
 
 EXPOSE 8001
 

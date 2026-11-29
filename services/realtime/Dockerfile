@@ -20,7 +20,9 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-COPY --from=builder /app/deploy ./
+COPY --from=builder --chown=node:node /app/deploy ./
+
+USER node
 
 EXPOSE 8005
 

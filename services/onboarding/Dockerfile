@@ -24,7 +24,9 @@ RUN apk add --no-req openssl openssl1.1-compat 2>/dev/null || apk add --no-cache
 
 ENV NODE_ENV=production
 
-COPY --from=builder /app/deploy ./
+COPY --from=builder --chown=node:node /app/deploy ./
+
+USER node
 
 EXPOSE 8004
 
