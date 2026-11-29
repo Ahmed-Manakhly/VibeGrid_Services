@@ -15,19 +15,28 @@ async function bootstrap() {
 
   logger.info('🚀 Starting VibeGrid Email Service...');
 
-  // 1. Redis Connection
+  // 1. Express HTTP Server — starts FIRST so healthchecks pass immediately
+  const app = express();
+  app.use(express.json());
+  app.get('/health', HealthController.getHealth);
+
+  const server = app.listen(config.port, () => {
+    logger.info(`✅ Email Service running on port ${config.port}`, { port: config.port });
+  });
+
+  // 2. Redis Connection (non-blocking)
   const redisClient = new Redis(config.redisUrl);
   redisClient.on('connect', () => logger.info('✅ Connected to Redis for Email Idempotency'));
   redisClient.on('error', (err) => logger.error('❌ Redis Connection Error', { error: err }));
 
-  // 2. Email Provider Adapter
+  // 3. Email Provider Adapter
   const emailProvider = new NodemailerAdapter(config.smtp);
 
-  // 3. Application Use Case
+  // 4. Application Use Case
   const idempotencyRepo = new RedisIdempotencyRepository(redisClient);
   const processEmailUseCase = new ProcessEmailEventUseCase(emailProvider, idempotencyRepo);
 
-  // 4. RabbitMQ Consumer
+  // 5. RabbitMQ Consumer — connects asynchronously after HTTP server is live
   const rabbitConsumer = new RabbitMQConsumer(
     {
       url: config.rabbitUrl,
@@ -54,15 +63,9 @@ async function bootstrap() {
     }
   }
 
-  // 5. Express HTTP Server for Health Checks
-  const app = express();
-  app.use(express.json());
-
-  app.get('/health', HealthController.getHealth);
-
-  const server = app.listen(config.port, () => {
-    logger.info(`✅ Email Service running on port ${config.port}`, { port: config.port });
-  });
+  if (!rabbitConnected) {
+    logger.error('❌ Could not connect to RabbitMQ after 10 attempts. Email consumer is offline.');
+  }
 
   // Graceful Shutdown
   const shutdown = async () => {

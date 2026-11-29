@@ -17,7 +17,16 @@ async function bootstrap() {
 
   logger.info('🚀 Starting VibeGrid Onboarding Worker...');
 
-  // 0. Auto Push Prisma Schema (for Dev / Bootstrap)
+  // 1. Express HTTP Server — starts FIRST so healthchecks pass immediately
+  const app = express();
+  app.use(express.json());
+  app.get('/health', HealthController.getHealth);
+
+  const server = app.listen(config.port, () => {
+    logger.info(`✅ Onboarding Worker health server running on port ${config.port}`);
+  });
+
+  // 2. Auto Push Prisma Schema (for Dev / Bootstrap)
   if (config.prismaDbPush) {
     try {
       logger.info('🔄 Syncing PostgreSQL schema with Prisma...');
@@ -32,7 +41,7 @@ async function bootstrap() {
     }
   }
 
-  // 1. Redis & Prisma Connections
+  // 3. Redis & Prisma Connections
   const redisClient = new Redis(config.redisUrl);
   redisClient.on('connect', () => logger.info('✅ Connected to Redis for Onboarding Idempotency'));
   redisClient.on('error', (err) => logger.error('❌ Redis Connection Error', { error: err }));
@@ -45,12 +54,12 @@ async function bootstrap() {
     },
   });
 
-  // 2. Application Repositories & Use Cases
+  // 4. Application Repositories & Use Cases
   const profileRepo = new PrismaProfileRepository(prisma);
   const idempotencyRepo = new RedisIdempotencyRepository(redisClient);
   const processOnboardingUseCase = new ProcessOnboardingEventUseCase(profileRepo, idempotencyRepo);
 
-  // 3. RabbitMQ Consumer
+  // 5. RabbitMQ Consumer — connects asynchronously after HTTP server is live
   const rabbitConsumer = new RabbitMQConsumer(
     {
       url: config.rabbitUrl,
@@ -65,16 +74,6 @@ async function bootstrap() {
 
   await rabbitConsumer.start().catch((err) => {
     logger.error('❌ Failed to start RabbitMQ Onboarding Consumer', { error: err });
-  });
-
-  // 4. Express HTTP Server for Health Checks
-  const app = express();
-  app.use(express.json());
-
-  app.get('/health', HealthController.getHealth);
-
-  const server = app.listen(config.port, () => {
-    logger.info(`✅ Onboarding Worker health server running on port ${config.port}`);
   });
 
   // Graceful Shutdown
