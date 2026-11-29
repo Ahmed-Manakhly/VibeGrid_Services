@@ -15,12 +15,6 @@ jobs:
     steps:
       - name: Checkout repository code
         uses: actions/checkout@v4
-        with:
-          clean: false
-
-      - name: Clean leftover root-owned artifacts
-        run: |
-          sudo rm -rf ./services/auth/secrets
 
       - name: Setup environment file
         run: |
