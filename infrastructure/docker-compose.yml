@@ -23,6 +23,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    security_opt:
+      - apparmor=vibegrid-restrict-db
     networks:
       - vibegrid_net
 
@@ -44,6 +46,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    security_opt:
+      - apparmor=vibegrid-restrict-mongo
     networks:
       - vibegrid_net
 
@@ -60,6 +64,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    security_opt:
+      - apparmor=vibegrid-restrict-redis
     networks:
       - vibegrid_net
 
@@ -101,6 +107,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    security_opt:
+      - apparmor=vibegrid-restrict-minio
     networks:
       - vibegrid_net
 
@@ -128,7 +136,7 @@ services:
       vibegrid_rabbitmq:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:' + (process.env.PORT || 8001) + '/health', (r) => { if (r.statusCode !== 200) process.exit(1); })"]
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:' + (process.env.PORT || 8001) + '/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -164,7 +172,7 @@ services:
       vibegrid_minio:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:' + (process.env.PORT || 8002) + '/health', (r) => { if (r.statusCode !== 200) process.exit(1); })"]
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:' + (process.env.PORT || 8002) + '/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -192,7 +200,7 @@ services:
       vibegrid_redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:' + (process.env.PORT || 8003) + '/health', (r) => { if (r.statusCode !== 200) process.exit(1); })"]
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:' + (process.env.PORT || 8003) + '/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -223,7 +231,7 @@ services:
       vibegrid_redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:' + (process.env.PORT || 8004) + '/health', (r) => { if (r.statusCode !== 200) process.exit(1); })"]
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:' + (process.env.PORT || 8004) + '/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -251,7 +259,7 @@ services:
       vibegrid_redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:' + (process.env.PORT || 8005) + '/health', (r) => { if (r.statusCode !== 200) process.exit(1); })"]
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:' + (process.env.PORT || 8005) + '/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -288,11 +296,13 @@ services:
       vibegrid_realtime:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:8000/api/auth/health || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/api/auth/health || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 3
       start_period: 15s
+    security_opt:
+      - apparmor=vibegrid-restrict-nginx
     networks:
       - vibegrid_net
 
