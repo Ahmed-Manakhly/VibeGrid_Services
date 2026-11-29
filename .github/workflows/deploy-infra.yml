@@ -28,9 +28,13 @@ jobs:
       - name: Load AppArmor profiles
         run: |
           sudo mkdir -p /etc/apparmor.d/
+          sudo cp infrastructure/apparmor/vibegrid-restrict-db /etc/apparmor.d/vibegrid-restrict-db
+          sudo cp infrastructure/apparmor/vibegrid-restrict-minio /etc/apparmor.d/vibegrid-restrict-minio
           sudo cp infrastructure/apparmor/vibegrid-restrict-mongo /etc/apparmor.d/vibegrid-restrict-mongo
           sudo cp infrastructure/apparmor/vibegrid-restrict-redis /etc/apparmor.d/vibegrid-restrict-redis
           sudo cp infrastructure/apparmor/vibegrid-restrict-nginx /etc/apparmor.d/vibegrid-restrict-nginx
+          sudo apparmor_parser -r -W /etc/apparmor.d/vibegrid-restrict-db
+          sudo apparmor_parser -r -W /etc/apparmor.d/vibegrid-restrict-minio
           sudo apparmor_parser -r -W /etc/apparmor.d/vibegrid-restrict-mongo
           sudo apparmor_parser -r -W /etc/apparmor.d/vibegrid-restrict-redis
           sudo apparmor_parser -r -W /etc/apparmor.d/vibegrid-restrict-nginx

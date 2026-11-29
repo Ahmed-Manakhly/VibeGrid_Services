@@ -21,6 +21,10 @@ jobs:
           cp ~/vibegrid-backend/.env ./.env
           cp ~/vibegrid-backend/.env ./infrastructure/.env
 
+      - name: Setup secrets
+        run: |
+          cp -r ~/vibegrid-backend/secrets ./services/auth/secrets
+
       - name: Ensure Docker network exists
         run: |
           docker network inspect vibegrid_net >/dev/null 2>&1 || docker network create vibegrid_net
