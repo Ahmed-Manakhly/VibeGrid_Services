@@ -25,7 +25,16 @@ export class NodemailerAdapter implements IEmailProvider {
     });
   }
 
+  private redactEmail(email: string): string {
+    const parts = email.split('@');
+    if (parts.length !== 2) return '***';
+    const name = parts[0];
+    const maskedName = name.length <= 2 ? '*'.repeat(name.length) : `${name[0]}***${name[name.length - 1]}`;
+    return `${maskedName}@${parts[1]}`;
+  }
+
   public async send(message: EmailMessage): Promise<void> {
+    const redactedRecipient = this.redactEmail(message.to);
     try {
       await this.transporter.sendMail({
         from: message.from || this.defaultFrom,
@@ -34,9 +43,9 @@ export class NodemailerAdapter implements IEmailProvider {
         html: message.html,
         text: message.text,
       });
-      console.log(`[NodemailerAdapter] Email sent to ${message.to} | Subject: ${message.subject}`);
+      console.log(`[NodemailerAdapter] Email sent to ${redactedRecipient} | Subject: ${message.subject}`);
     } catch (err: any) {
-      console.error(`[NodemailerAdapter] Error sending email to ${message.to}:`, err?.message || err);
+      console.error(`[NodemailerAdapter] Error sending email to ${redactedRecipient}:`, err?.message || err);
       throw new Error(`Email provider delivery failed: ${err?.message || err}`);
     }
   }
