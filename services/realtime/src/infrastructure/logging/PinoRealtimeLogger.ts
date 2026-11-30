@@ -1,5 +1,28 @@
 import pino from 'pino';
 
+export const REALTIME_REDACT_PATHS = [
+  'authorization',
+  'headers.authorization',
+  'req.headers.authorization',
+  'cookie',
+  'headers.cookie',
+  'req.headers.cookie',
+  'set-cookie',
+  'access_token',
+  'refresh_token',
+  'token',
+  'accessToken',
+  'refreshToken',
+  'password',
+  'newPassword',
+  'oldPassword',
+  'secret',
+  'clientSecret',
+  'otp',
+  'emailToken',
+  'email',
+];
+
 export class PinoRealtimeLogger {
   private logger: pino.Logger;
 
@@ -13,7 +36,10 @@ export class PinoRealtimeLogger {
     this.logger = pino({
       name: serviceName,
       level,
-      redact: ['headers.authorization', 'token', 'access_token', 'password', 'secret'],
+      redact: {
+        paths: REALTIME_REDACT_PATHS,
+        censor: '[REDACTED]',
+      },
       base: { service: serviceName, env },
       timestamp: pino.stdTimeFunctions.isoTime,
     });
