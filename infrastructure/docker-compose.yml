@@ -25,6 +25,7 @@ services:
       retries: 5
     security_opt:
       - apparmor=vibegrid-restrict-db
+    mem_limit: 1024m
     networks:
       - vibegrid_net
 
@@ -48,6 +49,7 @@ services:
       retries: 5
     security_opt:
       - apparmor=vibegrid-restrict-mongo
+    mem_limit: 1024m
     networks:
       - vibegrid_net
 
@@ -66,6 +68,7 @@ services:
       retries: 5
     security_opt:
       - apparmor=vibegrid-restrict-redis
+    mem_limit: 512m
     networks:
       - vibegrid_net
 
@@ -86,6 +89,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    mem_limit: 768m
     networks:
       - vibegrid_net
 
@@ -109,6 +113,7 @@ services:
       retries: 5
     security_opt:
       - apparmor=vibegrid-restrict-minio
+    mem_limit: 512m
     networks:
       - vibegrid_net
 
@@ -144,6 +149,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    mem_limit: 512m
     networks:
       - vibegrid_net
 
@@ -182,6 +188,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    mem_limit: 512m
     networks:
       - vibegrid_net
 
@@ -212,6 +219,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    mem_limit: 512m
     networks:
       - vibegrid_net
 
@@ -245,6 +253,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    mem_limit: 512m
     networks:
       - vibegrid_net
 
@@ -275,6 +284,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    mem_limit: 512m
     networks:
       - vibegrid_net
 
@@ -314,6 +324,7 @@ services:
       start_period: 15s
     security_opt:
       - apparmor=vibegrid-restrict-nginx
+    mem_limit: 256m
     networks:
       - vibegrid_net
 
@@ -326,6 +337,7 @@ services:
       - "127.0.0.1:8090:80"
     volumes:
       - ./reverse-proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    mem_limit: 256m
     networks:
       - vibegrid_net
 
