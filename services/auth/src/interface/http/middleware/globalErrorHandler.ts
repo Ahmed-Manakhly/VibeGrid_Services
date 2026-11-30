@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { createLogger } from '../../../infrastructure/logging/logger';
+import { isProduction } from '../../../config/env';
 import {
   InvalidCredentialsError,
   UserNotFoundError,
@@ -70,7 +71,7 @@ export function globalErrorHandler(
   // 4. Fallback generic handling for unexpected errors
   else {
     statusCode = 500;
-    const isProd = process.env.NODE_ENV === 'production';
+    const isProd = isProduction();
     clientMessage = isProd ? 'Internal server error' : (err.message || 'Internal server error');
   }
 

@@ -16,8 +16,8 @@ export class RS256TokenSigner implements ITokenSigner {
     const defaultPrivatePath = path.resolve(__dirname, '../../../secrets/jwt.private.key');
     const defaultPublicPath = path.resolve(__dirname, '../../../secrets/jwt.public.key');
 
-    const privPath = privateKeyPath || process.env.JWT_PRIVATE_KEY_PATH || defaultPrivatePath;
-    const pubPath = publicKeyPath || process.env.JWT_PUBLIC_KEY_PATH || defaultPublicPath;
+    const privPath = privateKeyPath || defaultPrivatePath;
+    const pubPath = publicKeyPath || defaultPublicPath;
 
     this.privateKey = fs.readFileSync(privPath, 'utf8');
     this.publicKey = fs.readFileSync(pubPath, 'utf8');

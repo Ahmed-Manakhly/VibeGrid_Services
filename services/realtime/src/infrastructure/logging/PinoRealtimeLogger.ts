@@ -3,12 +3,18 @@ import pino from 'pino';
 export class PinoRealtimeLogger {
   private logger: pino.Logger;
 
-  constructor(serviceName: string = 'vibegrid-realtime-gateway') {
+  constructor(
+    serviceName: string = 'vibegrid-realtime-gateway',
+    options?: { logLevel?: string; nodeEnv?: string }
+  ) {
+    const level = options?.logLevel || 'info';
+    const env = options?.nodeEnv || 'development';
+
     this.logger = pino({
       name: serviceName,
-      level: process.env.LOG_LEVEL || 'info',
+      level,
       redact: ['headers.authorization', 'token', 'access_token', 'password', 'secret'],
-      base: { service: serviceName, env: process.env.NODE_ENV || 'development' },
+      base: { service: serviceName, env },
       timestamp: pino.stdTimeFunctions.isoTime,
     });
   }

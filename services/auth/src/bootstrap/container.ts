@@ -33,6 +33,7 @@ import { AdminUserController } from '../interface/http/controllers/AdminUserCont
 import { createProtectMiddleware } from '../interface/http/middleware/protect.middleware';
 
 export interface ServiceContainer {
+  config: AppConfig;
   eventPublisher: RabbitMQPublisher;
   userAuthRepo: MongoUserAuthRepo;
   tokenSigner: RS256TokenSigner;
@@ -176,6 +177,7 @@ export function createContainer(config: AppConfig, eventPublisher: RabbitMQPubli
   const protectMiddleware = createProtectMiddleware(validateTokenGuardUseCase, tokenSigner);
 
   return {
+    config,
     eventPublisher,
     userAuthRepo,
     tokenSigner,

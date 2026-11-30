@@ -1,6 +1,7 @@
 import pino, { Logger as PinoInstance, LoggerOptions } from "pino";
 import fs from "fs";
 import path from "path";
+import { getLogConfig, isProduction } from "../../config/env";
 
 export interface LogContext {
   correlationId?: string;
@@ -46,8 +47,9 @@ export class PinoServiceLogger implements ILogger {
       return;
     }
 
-    const isProduction = process.env.NODE_ENV === "production";
-    const logLevel = process.env.LOG_LEVEL || (isProduction ? "info" : "debug");
+    const logConfig = getLogConfig();
+    const isProd = isProduction();
+    const logLevel = logConfig.level;
 
     const pinoOptions: LoggerOptions = {
       name: this.serviceName,
@@ -59,7 +61,7 @@ export class PinoServiceLogger implements ILogger {
       timestamp: pino.stdTimeFunctions.isoTime,
     };
 
-    if (isProduction) {
+    if (isProd) {
       const targets: any[] = [
         {
           target: "pino/file",
@@ -68,8 +70,8 @@ export class PinoServiceLogger implements ILogger {
         },
       ];
 
-      if (process.env.ENABLE_FILE_LOGGING !== "false") {
-        const logDir = process.env.LOG_DIR || path.join(process.cwd(), "logs");
+      if (logConfig.enableFileLogging) {
+        const logDir = logConfig.logDir;
         try {
           if (!fs.existsSync(logDir)) {
             fs.mkdirSync(logDir, { recursive: true });

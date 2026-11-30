@@ -21,6 +21,12 @@ export interface OAuthConfig {
   githubRedirectUri?: string;
 }
 
+export interface LogConfig {
+  level: string;
+  enableFileLogging: boolean;
+  logDir: string;
+}
+
 export interface AppConfig {
   port: number;
   nodeEnv: 'development' | 'production' | 'test' | 'docker_development';
@@ -30,6 +36,8 @@ export interface AppConfig {
   jwtPublicKeyPath: string;
   cookieDomain?: string;
   fixedSeedOtp?: string;
+  allowedOrigins: string[];
+  logging: LogConfig;
   tokenExpiry: TokenExpiryConfig;
   oauth: OAuthConfig;
   bootstrapAdmin?: {
@@ -134,12 +142,19 @@ export function loadAndValidateConfig(): AppConfig {
 
   const isProductionMode = nodeEnv === 'production';
   const googleRedirectUri = isProductionMode
-    ? (process.env.GOOGLE_REDIRECT_URI_PROD || process.env.GOOGLE_REDIRECT_URI)
-    : (process.env.GOOGLE_REDIRECT_URI_DEV || process.env.GOOGLE_REDIRECT_URI);
+    ? process.env.GOOGLE_REDIRECT_URI_PROD
+    : process.env.GOOGLE_REDIRECT_URI_DEV;
 
   const githubRedirectUri = isProductionMode
-    ? (process.env.GITHUB_REDIRECT_URI_PROD || process.env.GITHUB_REDIRECT_URI)
-    : (process.env.GITHUB_REDIRECT_URI_DEV || process.env.GITHUB_REDIRECT_URI);
+    ? process.env.GITHUB_REDIRECT_URI_PROD
+    : process.env.GITHUB_REDIRECT_URI_DEV;
+
+  const rawOrigins = process.env.ALLOWED_ORIGINS || '';
+  const allowedOrigins = rawOrigins.split(',').map((o) => o.trim());
+
+  const logLevel = process.env.LOG_LEVEL || (isProductionMode ? 'info' : 'debug');
+  const enableFileLogging = process.env.ENABLE_FILE_LOGGING !== 'false';
+  const logDir = process.env.LOG_DIR || path.join(process.cwd(), 'logs');
 
   return {
     port,
@@ -150,6 +165,12 @@ export function loadAndValidateConfig(): AppConfig {
     jwtPublicKeyPath,
     cookieDomain: process.env.COOKIE_DOMAIN || undefined,
     fixedSeedOtp: process.env.FIXED_SEED_OTP || '123456',
+    allowedOrigins,
+    logging: {
+      level: logLevel,
+      enableFileLogging,
+      logDir,
+    },
     tokenExpiry: {
       accessTokenExpiresInSec,
       refreshTokenExpiresInSec,
@@ -175,5 +196,18 @@ export function loadAndValidateConfig(): AppConfig {
       password: process.env.DEV_USER_PASSWORD,
       name: process.env.DEV_USER_NAME || 'Developer'
     }
+  };
+}
+
+export function isProduction(): boolean {
+  return (process.env.NODE_ENV || 'development') === 'production';
+}
+
+export function getLogConfig(): LogConfig {
+  const isProd = isProduction();
+  return {
+    level: process.env.LOG_LEVEL || (isProd ? 'info' : 'debug'),
+    enableFileLogging: process.env.ENABLE_FILE_LOGGING !== 'false',
+    logDir: process.env.LOG_DIR || path.join(process.cwd(), 'logs'),
   };
 }

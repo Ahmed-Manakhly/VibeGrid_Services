@@ -10,6 +10,7 @@ export interface RealtimeConfig {
   jwtPublicKey?: string;
   nodeEnv: string;
   allowedOrigins: string[];
+  logLevel: string;
 }
 
 
@@ -45,5 +46,6 @@ export function getRealtimeConfig(): RealtimeConfig {
     jwtPublicKey: process.env.JWT_PUBLIC_KEY,
     nodeEnv,
     allowedOrigins: (process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000').split(','),
+    logLevel: process.env.LOG_LEVEL || 'info',
   };
 }

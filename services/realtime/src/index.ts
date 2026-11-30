@@ -11,7 +11,10 @@ import { HealthController } from './interface/http/HealthController';
 
 async function bootstrap() {
   const config = getRealtimeConfig();
-  const logger = new PinoRealtimeLogger('vibegrid-realtime-gateway');
+  const logger = new PinoRealtimeLogger('vibegrid-realtime-gateway', {
+    logLevel: config.logLevel,
+    nodeEnv: config.nodeEnv,
+  });
 
   logger.info('🚀 Initializing VibeGrid Realtime Gateway...');
 
@@ -70,7 +73,7 @@ async function bootstrap() {
   process.on('SIGINT', shutdown);
 }
 
-if (process.env.NODE_ENV !== 'test') {
+if (getRealtimeConfig().nodeEnv !== 'test') {
   bootstrap().catch((err) => {
     console.error('💥 Fatal Realtime Gateway Bootstrap Error:', err);
     process.exit(1);

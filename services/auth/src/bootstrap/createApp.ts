@@ -20,9 +20,7 @@ export function createApp(container: ServiceContainer): Express {
   app.use(express.json());
   app.use(cookieParser());
 
-  const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://localhost:8000,http://localhost:8001,https://vibegrid.manakhly.tech,https://www.vibegrid.manakhly.tech')
-    .split(',')
-    .map(o => o.trim());
+  const allowedOrigins = container.config?.allowedOrigins || [];
 
   app.use(cors({
     origin: (origin, callback) => {

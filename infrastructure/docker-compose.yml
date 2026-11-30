@@ -124,7 +124,9 @@ services:
     environment:
       PORT: ${AUTH_PORT:-8001}
       NODE_ENV: production
+      LOG_LEVEL: "info"
       ENABLE_FILE_LOGGING: "false"
+      COOKIE_DOMAIN: ${PROD_DOMAIN}
       MONGO_URI: mongodb://${MONGO_USER:-admin}:${MONGO_PASSWORD:-admin_secret}@vibegrid_mongo:27017/${MONGO_AUTH_DB:-auth_db}?authSource=admin
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-vibegrid}:${RABBITMQ_PASS:-guest}@vibegrid_rabbitmq:5672
       JWT_PRIVATE_KEY_PATH: ${JWT_PRIVATE_KEY_PATH:-/app/secrets/jwt.private.key}
@@ -157,6 +159,7 @@ services:
     environment:
       PORT: ${MEDIA_PORT:-8002}
       NODE_ENV: production
+      LOG_LEVEL: "info"
       ENABLE_FILE_LOGGING: "false"
       MONGO_URI: mongodb://${MONGO_USER:-admin}:${MONGO_PASSWORD:-admin_secret}@vibegrid_mongo:27017/${MONGO_MEDIA_DB:-media_db}?authSource=admin
       MINIO_INTERNAL_ENDPOINT: http://vibegrid_minio:9000
@@ -194,6 +197,7 @@ services:
     environment:
       PORT: ${EMAIL_PORT:-8003}
       NODE_ENV: production
+      LOG_LEVEL: "info"
       ENABLE_FILE_LOGGING: "false"
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-vibegrid}:${RABBITMQ_PASS:-guest}@vibegrid_rabbitmq:5672
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secret}@vibegrid_redis:6379
@@ -223,6 +227,7 @@ services:
     environment:
       PORT: ${ONBOARDING_PORT:-8004}
       NODE_ENV: production
+      LOG_LEVEL: "info"
       ENABLE_FILE_LOGGING: "false"
       DATABASE_URL: postgresql://${POSTGRES_USER:-vibegrid}:${POSTGRES_PASSWORD:-vibegrid_secret}@vibegrid_postgres:5432/${POSTGRES_DB:-vibegrid_db}?schema=public
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-vibegrid}:${RABBITMQ_PASS:-guest}@vibegrid_rabbitmq:5672
@@ -255,6 +260,7 @@ services:
     environment:
       PORT: ${REALTIME_PORT:-8005}
       NODE_ENV: production
+      LOG_LEVEL: "info"
       ENABLE_FILE_LOGGING: "false"
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secret}@vibegrid_redis:6379
       JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-/app/secrets/jwt.public.key}

@@ -7,6 +7,7 @@ export interface MediaAppConfig {
   port: number;
   nodeEnv: string;
   mongoUri: string;
+  allowedOrigins: string[];
   minio: {
     internalEndpoint: string;
     publicEndpoint: string;
@@ -16,6 +17,7 @@ export interface MediaAppConfig {
     bucket: string;
   };
   jwtPublicKeyPath: string;
+  jwtPublicKey?: string;
 }
 
 export function loadAndValidateMediaConfig(): MediaAppConfig {
@@ -37,6 +39,10 @@ export function loadAndValidateMediaConfig(): MediaAppConfig {
 
   const defaultPublicKeyPath = path.resolve(__dirname, '../../secrets/jwt.public.key');
   const jwtPublicKeyPath = process.env.JWT_PUBLIC_KEY_PATH || defaultPublicKeyPath;
+  const jwtPublicKey = process.env.JWT_PUBLIC_KEY || undefined;
+
+  const rawOrigins = process.env.ALLOWED_ORIGINS || '';
+  const allowedOrigins = rawOrigins.split(',').map((o) => o.trim());
 
   let formattedMongoUri = mongoUri || 'mongodb://localhost:27017/media_db';
   try {
@@ -66,5 +72,7 @@ export function loadAndValidateMediaConfig(): MediaAppConfig {
       bucket: process.env.MINIO_BUCKET || 'vibegrid-media',
     },
     jwtPublicKeyPath,
+    jwtPublicKey,
+    allowedOrigins,
   };
 }

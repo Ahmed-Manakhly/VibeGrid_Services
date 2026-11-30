@@ -22,9 +22,7 @@ const logger = createLogger('vibegrid-media');
 
 app.use(createExpressHttpLogger(logger, 'vibegrid-media'));
 
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://localhost:8000,http://localhost:8002,https://vibegrid.manakhly.tech,https://www.vibegrid.manakhly.tech')
-  .split(',')
-  .map(o => o.trim());
+const allowedOrigins = config.allowedOrigins;
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -63,7 +61,7 @@ const confirmUploadUseCase = new ConfirmUploadUseCase(mediaRepo, storageProvider
 const getMediaAssetUseCase = new GetMediaAssetUseCase(mediaRepo, storageProvider);
 
 const controller = new MediaController(createUploadIntentUseCase, confirmUploadUseCase, getMediaAssetUseCase);
-const authMiddleware = createMediaAuthMiddleware(config.jwtPublicKeyPath);
+const authMiddleware = createMediaAuthMiddleware(config.jwtPublicKeyPath, config.jwtPublicKey);
 
 // Express Router wiring
 app.post('/api/media/upload-intent', authMiddleware, controller.uploadIntent);

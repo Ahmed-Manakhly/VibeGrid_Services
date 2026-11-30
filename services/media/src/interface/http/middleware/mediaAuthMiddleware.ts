@@ -11,16 +11,16 @@ export interface AuthenticatedRequest extends Request {
   };
 }
 
-export function createMediaAuthMiddleware(publicKeyPath?: string) {
+export function createMediaAuthMiddleware(publicKeyPath?: string, fallbackPublicKey?: string) {
   const defaultPath = path.resolve(__dirname, '../../../secrets/jwt.public.key');
-  const keyPath = publicKeyPath || process.env.JWT_PUBLIC_KEY_PATH || defaultPath;
+  const keyPath = publicKeyPath || defaultPath;
 
   let publicKey: string;
   try {
     publicKey = fs.readFileSync(keyPath, 'utf8');
   } catch (err) {
-    console.warn(`[MediaAuthMiddleware Warning] Could not load public key at ${keyPath}, falling back to env string or dummy`);
-    publicKey = process.env.JWT_PUBLIC_KEY || '';
+    console.warn(`[MediaAuthMiddleware Warning] Could not load public key at ${keyPath}, falling back to key string or dummy`);
+    publicKey = fallbackPublicKey || '';
   }
 
   return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
