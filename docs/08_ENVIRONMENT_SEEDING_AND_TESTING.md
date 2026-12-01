@@ -73,39 +73,46 @@ flowchart TD
 
 ---
 
-## 4. Arabized Personas & Rich Media Fixtures
+## 4. Seeded Personas & Rich Media Fixtures
 
-All 8 developer personas feature realistic profiles and high-resolution fixtures stored in `seeding_scripts/fixtures/`:
-- **Ahmed Manakhly** (`ahmed.tech@vibegrid.com`) &mdash; Full-Stack Architect
-- **Sarah El-Sayed** (`sarah.frontend@vibegrid.com`) &mdash; Senior React & Next.js Engineer
-- **Omar Farooq** (`omar.devops@vibegrid.com`) &mdash; Kubernetes & Cloud Platform Lead
-- **Layla Mahmoud** (`layla.ai@vibegrid.com`) &mdash; MLOps & Machine Learning Engineer
-- **Kareem Zaki** (`kareem.cloud@vibegrid.com`) &mdash; AWS Solutions Architect
-- **Nour El-Din** (`nour.security@vibegrid.com`) &mdash; Application Security Specialist
-- **Youssef Adel** (`youssef.mobile@vibegrid.com`) &mdash; React Native Mobile Developer
-- **Mona Hassan** (`mona.uiux@vibegrid.com`) &mdash; Design Systems & Accessibility Lead
+All 8 developer personas feature realistic profiles and high-resolution fixtures stored in `seeding_scripts/fixtures/` (Password: `Password#2026!`):
+- **Omar Farooq** (`developer_01@vibegrid.manakhly.tech` / `@omar_farooq`) &mdash; Staff Infrastructure & DevOps Lead
+- **Sarah Chen** (`creator_02@vibegrid.manakhly.tech` / `@sarah_chen`) &mdash; Distributed Systems & AI Researcher
+- **Youssef El-Sayed** (`tester_03@vibegrid.manakhly.tech` / `@youssef_dev`) &mdash; Systems Programmer & Rustacean
+- **Elena Rostova** (`architect_04@vibegrid.manakhly.tech` / `@elena_code`) &mdash; Principal Frontend Architect
+- **Noah Mansour** (`lead_05@vibegrid.manakhly.tech` / `@noah_mansour`) &mdash; Engineering Lead
+- **Maya Lin** (`engineer_06@vibegrid.manakhly.tech` / `@maya_systems`) &mdash; Distributed Systems Engineer
+- **Zaid Al-Harbi** (`engineer_07@vibegrid.manakhly.tech` / `@zaid_backend`) &mdash; Backend & API Engineer
+- **Tariq Hassan** (`security_08@vibegrid.manakhly.tech` / `@tariq_security`) &mdash; Application Security Specialist
 
 ---
 
 ## 5. Two-Tier Cleaners: Targeted Bot Resets vs Nuclear Wipers
 
-We enforce a strict separation between test resets and infrastructure wiping:
+We enforce a strict separation between targeted bot resets and bare-metal database wiping:
 
-| Cleaning Scope | Script | Behavior | Safe for Real Users? |
-|---|---|---|:---:|
-| **Tier 1: Targeted Bot Reset** | `node reset_all.js` | Deletes only posts/likes/follows created by the 8 seed personas. Refills `data_input.json`. | 🟢 **YES (Preserves human accounts)** |
-| **Tier 2: Nuclear Raw Wiper** | `node clean_all.js --confirm` | Truncates 100% of tables across PostgreSQL, MongoDB, and Redis. Re-bootstraps only the Admin. | 🔴 **NO (Bare-metal clean)** |
+| Cleaning Scope | Local Script | Production VPS Script | Behavior | Safe for Real Users? |
+|---|---|---|---|:---:|
+| **Tier 1: Targeted Bot Reset** | `node seeding_scripts/reset_all.js` | `bash seeding_scripts/remote_reset_all.sh --confirm` | Deletes only bot records (`@vibegrid.manakhly.tech`), flushes Redis, and refills `data_input.json`. | 🟢 **YES (Preserves human accounts)** |
+| **Tier 2: Nuclear Raw Wiper** | `node seeding_scripts/raw_db_wipers/wipe_postgres_redis.js --confirm` (+ `npm run clean:mongo:all`) | `bash seeding_scripts/raw_db_wipers/remote_wipe_raw_db.sh --confirm` | Wipes 100% of Auth Mongo, restarts `vibegrid_auth` (re-seeds admins), wipes Media Mongo, PostgreSQL, and Redis. | 🔴 **NO (Bare-metal clean)** |
 
 ---
 
-## 6. Local vs Production Environment Parity
+## 6. Local vs Production Environment Parity (Clean & Re-Seed)
 
 The seeding engine requires zero code changes to run against production:
 ```bash
-# Run locally:
-node run_all.js
+cd ~/projects/VibeGrid
 
-# Run against live VPS:
-node run_all.js --env=prod
+# 1. Targeted Bot Reset on Production VPS (preserves real human users):
+bash seeding_scripts/remote_reset_all.sh --confirm
+
+# OR Nuclear Bare-Metal Wipe on Production VPS (wipes ALL data + re-bootstraps admins):
+bash seeding_scripts/raw_db_wipers/remote_wipe_raw_db.sh --confirm
+cp seeding_scripts/data_reference.json seeding_scripts/data_input.json
+rm -f seeding_scripts/session_state.json seeding_scripts/*_flow/session_state.json
+
+# 2. Re-Seed All 8 Flows Against Live Production VPS:
+node seeding_scripts/run_all.js prod all
 ```
-The runner dynamically resolves URLs from `seeding_scripts/shared/config.js`, using standard HTTP cookie sessions identically across local `localhost:3000` and live `https://www.vibegrid.manakhly.tech`.
+The runner dynamically resolves `PROD_API_URL` from `seeding_scripts/.env` via `seeding_scripts/shared/config.js`, executing standard HTTP REST requests identically across `http://localhost:3000/api` and `https://www.vibegrid.manakhly.tech/api`.

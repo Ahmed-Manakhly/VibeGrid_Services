@@ -115,7 +115,7 @@ PostgreSQL manages the application data graph via **Prisma ORM**:
 
 ## 6. Deterministic Database Reset Order (Zero Foreign Key Deadlocks)
 
-During automated test resets and developer environment cleaning (`clean_all.js`), databases must be wiped in **strict reverse foreign-key dependency order**:
+During automated test resets and developer environment cleaning (`wipe_postgres_redis.js`), databases must be wiped in **strict reverse foreign-key dependency order**:
 
 ```
 1. DirectMessage & Conversation (Child leaves)

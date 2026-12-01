@@ -72,8 +72,8 @@ node run_all.js
 | :--- | :--- | :--- |
 | **System Admin** | `admin@vibegrid.manakhly.tech` | Pre-bootstrapped Admin (`V1b3Gr1d_Adm!n2026`) |
 | **Developer Super Admin** | `dev@vibegrid.manakhly.tech` | Pre-bootstrapped Super Admin (`V1b3Gr1d_D3v!2026`) |
-| **Full-Stack Architect** | `ahmed.tech@vibegrid.com` | Seeded developer persona with MinIO avatar & posts |
-| **Frontend Specialist** | `sarah.frontend@vibegrid.com` | Seeded developer persona with guilds & discussions |
+| **Staff DevOps Lead** | `developer_01@vibegrid.manakhly.tech` | `@omar_farooq` — Seeded persona with MinIO avatar & posts |
+| **AI Systems Researcher** | `creator_02@vibegrid.manakhly.tech` | `@sarah_chen` — Seeded persona with guilds & discussions |
 
 ---
 
