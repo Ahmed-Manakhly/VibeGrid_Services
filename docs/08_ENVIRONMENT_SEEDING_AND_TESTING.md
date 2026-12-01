@@ -1,13 +1,13 @@
 # 🤖 VibeGrid Services — Deterministic Seeding Bot Engine & Automated Simulation
 
-> **Standards:** Autonomous HTTP Seeding Bots, Millensys Consumable Queue Pattern, Real-User Persona Behavioral Simulation  
+> **Standards:** Autonomous HTTP Seeding Bots, Consumable 2-File Queue Pattern, Real-User Persona Behavioral Simulation  
 > **Source Component:** `VibeGrid/seeding_scripts/` (Shared across Local Dev & Production VPS)
 
 ---
 
 ## 📖 Table of Contents
 1. [The Autonomous Seeding Philosophy](#1-the-autonomous-seeding-philosophy)
-2. [The Millensys Consumable Queue Pattern](#2-the-millensys-consumable-queue-pattern)
+2. [The Consumable 2-File Queue Pattern](#2-the-consumable-2-file-queue-pattern)
 3. [The 8-Flow Sequential Simulation Pipeline](#3-the-8-flow-sequential-simulation-pipeline)
 4. [Arabized Personas & Rich Media Fixtures](#4-arabized-personas--rich-media-fixtures)
 5. [Two-Tier Cleaners: Targeted Bot Resets vs Nuclear Wipers](#5-two-tier-cleaners-targeted-bot-resets-vs-nuclear-wipers)
@@ -26,7 +26,7 @@ VibeGrid implements **Autonomous HTTP Seeding Bots**:
 
 ---
 
-## 2. The Millensys Consumable Queue Pattern
+## 2. The Consumable 2-File Queue Pattern
 
 The seeding engine operates on a deterministic queue model across two synchronized JSON files:
 - **`data_input.json` (The Consumable Queue):** Contains the pending actions to be executed by bots. As bots successfully execute each flow, they pop items from `data_input.json`.
