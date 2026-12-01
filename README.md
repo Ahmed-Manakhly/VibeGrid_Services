@@ -8,7 +8,7 @@
 
 ---
 
-## ⚡ 10-Second Hiring Manager Scan
+## ⚡ 10-Second Architectural Overview
 - **System Architecture:** Distributed Polyglot Microservices cluster (Fastify, Express, Socket.io, TypeScript) orchestrated via Docker Compose and an Nginx API Gateway.
 - **Data & Storage Topologies:** Multi-database persistence using PostgreSQL 16 (Relational transactional core), MongoDB 7 (Auth credentials & media metadata), Redis 7 (Cache, distributed locks, rate limiting), MinIO (S3 asset storage), and RabbitMQ (Asynchronous event bus).
 - **Security & Sandboxing:** Linux kernel AppArmor profiles (`vibegrid-restrict-*`), non-root container runtimes (`UID:GID 1000:1000`), Argon2id password hashing, RS256 asymmetric JWT key confinement, SSRF cloud metadata IP shields, and 3-layer rate limiting.
