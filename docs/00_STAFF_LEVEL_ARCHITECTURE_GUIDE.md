@@ -111,12 +111,18 @@ sequenceDiagram
 
 ---
 
-## 4. Technical Debt Ledger & Refactoring Roadmap
+## 4. Clean Architecture Compliance & Evolution Roadmap
 
-Every production system operates with deliberate trade-offs made during rapid product delivery. We maintain transparent visibility into technical debt alongside our refactoring milestones:
+### 4.1 Auth Microservice Clean Architecture (`services/auth`)
+`services/auth` implements full **Onion / Clean Architecture**:
+- **Domain Layer (`domain/`):** Pure entities (`UserAuth`, `RefreshToken`, `RevokedToken`, `EmailToken`), immutable Value Objects (`EmailValidator`, `PasswordComplexityValidator`), Domain Events (`UserRegistered`, `EmailVerificationRequested`, `PasswordResetRequested`), and abstract Ports (`IUserAuthRepository`, `IRefreshTokenRepo`, `ITokenSigner`, `IPasswordHasher`, `IEventPublisher`).
+- **Application Layer (`application/use-cases/`):** **18 single-purpose Use Cases** (`RegisterUser`, `Authenticate`, `RefreshToken`, `OAuthLogin`, `ValidateTokenGuard`, `RevokeToken`, `VerifyEmail`, `ResetPassword`, `AdminGetUsers`, etc.) wired via `bootstrap/container.ts`.
+- **Infrastructure Layer (`infrastructure/`):** `MongoUserAuthRepo`, `Argon2Hasher`, `RS256TokenSigner`, and `RabbitMQPublisher`—backed by **114 unit & integration tests**.
 
-| Identifier | Subsystem | Current State | Root Cause & Context | Target Architecture Solution | Timeline |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **TD-BE-01** | `services/auth` | Direct database queries in HTTP route controllers | Prioritized shipping speed during initial product launch | Extract **Application Use Cases** (`RegisterUserUseCase`, `IssueTokenFamilyUseCase`) following Clean Architecture | Q1 2027 |
-| **TD-BE-02** | `services/media` | Synchronous MinIO S3 SDK calls without circuit breaker | Simple implementation sufficient for current upload volumes | Wrap S3 calls with **Cockatiel Circuit Breaker** and automatic fallback queue | Q1 2027 |
-| **TD-BE-03** | `services/realtime`| Hybrid in-memory socket maps alongside Redis adapter | Developer convenience during standalone local runs | Transition 100% of socket mapping to Redis Hashes with TTL expirations | Q2 2027 |
+### 4.2 Architectural Trade-Offs & Planned Evolution (Phases 41–48)
+
+| Identifier | Subsystem | Current State | Target Evolution |
+| :--- | :--- | :--- | :--- |
+| **TD-BE-01** | `services/media` | Direct MinIO S3 SDK calls with size/MIME validation | Wrap S3 client calls with a Circuit Breaker and dead-letter cleanup worker |
+| **TD-BE-02** | `services/realtime` | Socket room checks + Redis Pub/Sub adapter | Transition all ephemeral connection maps to Redis Hashes with TTL expirations |
+| **Phase 41–48** | **Platform Roadmap** | 40 MVP & hardening phases completed in production | Expand into Staff Moderation Portal (Phase 41), Multi-Emoji Reactions (42), Group Chat Rooms (44), Arabic RTL i18n (47), and Elasticsearch Hybrid Feed (48) |

@@ -13,10 +13,10 @@ This document provides complete endpoint contracts, request/response JSON payloa
 #### Request Payload
 ```json
 {
-  "email": "alex_rivers@vibegrid.manakhly.tech",
-  "username": "alex_rivers",
+  "email": "ahmed.tech@vibegrid.com",
+  "username": "ahmed_tech",
   "password": "Password#2026!",
-  "displayName": "Alex Rivers"
+  "displayName": "Ahmed Tech"
 }
 ```
 
@@ -28,8 +28,8 @@ This document provides complete endpoint contracts, request/response JSON payloa
   "data": {
     "user": {
       "id": "6741b2c4e12fa89012345678",
-      "email": "alex_rivers@vibegrid.manakhly.tech",
-      "username": "alex_rivers",
+      "email": "ahmed.tech@vibegrid.com",
+      "username": "ahmed_tech",
       "role": "USER",
       "isEmailVerified": false
     }
@@ -64,8 +64,8 @@ This document provides complete endpoint contracts, request/response JSON payloa
 #### Request Payload
 ```json
 {
-  "email": "developer_01@vibegrid.manakhly.tech",
-  "password": "Password#2026!"
+  "email": "admin@vibegrid.manakhly.tech",
+  "password": "V1b3Gr1d_Adm!n2026"
 }
 ```
 
@@ -78,10 +78,10 @@ Sets `accessToken` (15m expiry) and `refreshToken` (7d expiry) as `HttpOnly`, `S
     "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY3NDFhMTAwZj...z8",
     "user": {
       "id": "6741a100f99bc12345678901",
-      "email": "developer_01@vibegrid.manakhly.tech",
-      "username": "omar_farooq",
-      "displayName": "Omar Farooq",
-      "role": "SUPER_ADMIN"
+      "email": "admin@vibegrid.manakhly.tech",
+      "username": "vibegrid_admin",
+      "displayName": "VibeGrid Admin",
+      "role": "ADMIN"
     }
   }
 }
@@ -153,3 +153,21 @@ wss://www.vibegrid.manakhly.tech/socket.io/?token=<jwt>&EIO=4&transport=websocke
 | `receive_message` | Server &rarr; Client | `{"messageId": "msg_99", "senderId": "user_123", "content": "Check out this PR", "timestamp": "2026-11-28T18:40:00Z"}` | Delivers message to active recipient socket |
 | `typing_start` | Client &rarr; Server | `{"recipientId": "user_456"}` | Broadcasts typing indicator to peer |
 | `typing_stop` | Client &rarr; Server | `{"recipientId": "user_456"}` | Clears typing indicator |
+
+---
+
+## 4. Low-Level Design (LLD): Tactical DDD & GoF Patterns
+
+Across `services/auth/src/` and the Next.js BFF domain modules, VibeGrid implements strict Object-Oriented Clean Architecture:
+
+### 4.1 Domain Entities & Immutable Value Objects
+- **Value Objects (`domain/value-objects/`):** `EmailValidator.vo.ts` and `PasswordComplexityValidator.vo.ts` encapsulate invariant validation at construction time, rejecting malformed domains or weak passwords before reaching persistence.
+- **Aggregate Entities (`domain/entities/`):** `UserAuth.entity.ts`, `RefreshToken.entity.ts`, `RevokedToken.entity.ts`, and `EmailToken.entity.ts` enforce state transitions (`familyId` reuse detection, token revocation) through domain methods rather than exposed public fields.
+
+### 4.2 Ports, Adapters & Dependency Injection (`bootstrap/container.ts`)
+| Design Pattern | Concrete Implementation in Cluster | Engineering Benefit |
+|---|---|---|
+| **Repository & Port/Adapter** | `IUserAuthRepository` $\leftarrow$ `MongoUserAuthRepo`; `ITokenSigner` $\leftarrow$ `RS256TokenSigner`; `IPasswordHasher` $\leftarrow$ `Argon2Hasher` | Enables swapping MongoDB, JWT algorithms, or hashers without modifying any of the 18 Use Cases; allows 100% in-memory unit testing |
+| **Factory & Composition Root** | `bootstrap/container.ts` & `bootstrap/createApp.ts` | Centralizes dependency wiring and bootstrap admin provisioning (`ensureBootstrapUsers.ts`) at startup |
+| **Publisher / Observer (EDA)** | `IEventPublisher` $\leftarrow$ `RabbitMQPublisher` emitting `UserRegistered`, `EmailVerificationRequested`, `PasswordResetRequested` | Decouples synchronous HTTP auth latency (`44ms`) from asynchronous email/onboarding consumers |
+| **Strategy / Sliding Window** | Redis Sorted Set Lua rate limiter & `Argon2id` parameter isolation | Enforces distributed brute-force protection without race conditions across service replicas |

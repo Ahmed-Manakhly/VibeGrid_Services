@@ -1,6 +1,6 @@
 # 🛡️ VibeGrid Services — Security Architecture, Logging & Linux AppArmor
 
-> **Standards:** OWASP ASVS Level 2, Linux Kernel AppArmor Profiles, Pino Enterprise Observability, RFC-033, RFC-036  
+> **Standards:** OWASP ASVS Level 2, Linux Kernel AppArmor Profiles, Pino Enterprise Observability  
 > **Status:** Production Verified on Ubuntu 24.04 LTS VPS Cluster
 
 ---
